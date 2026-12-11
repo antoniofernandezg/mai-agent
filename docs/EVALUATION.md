@@ -85,10 +85,17 @@ Thresholds are provider-specific and must be reported with the provider and
 model they were measured on. The replay provider is deterministic and is not a
 quality signal for a model.
 
-## 6. MLflow bridge
+## 6. Databricks / MLflow bridge (not included)
 
-`databricks/` (optional) loads the demo data into Delta tables and logs an
-evaluation run to MLflow, with scorers for tool selection, argument validity,
-groundedness and safety. If no Databricks workspace is available, the same
-scorers can write JSON and a Markdown report instead; the notebooks are then
-reference material, not a claim of a deployment.
+A bridge is out of scope for this cut, and nothing here claims one. The shape it
+would take, if it were added:
+
+1. load the seeded fleet and the golden set into Delta tables;
+2. re-implement the pure alert engine in Spark SQL and compare its output with
+   the TypeScript engine on a shared fixture (input and expected output exported
+   from the tests that already cover it);
+3. run the golden set against the API and log scorers (tool selection, argument
+   validity, groundedness, safety) to an MLflow experiment.
+
+Until those notebooks exist and have been run, the harness described in sections
+3 and 4 is the whole evaluation story.
