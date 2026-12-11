@@ -12,9 +12,9 @@ import { DEMO_ORG_ID, DEMO_USER_ID } from "../src/lib/demo-auth.js";
  * (examples/scenarios/f-150-oil-change.json) and the curl walkthrough reference
  * them, so they must be identical on every machine and every re-seed.
  *
- * Re-running is safe: vehicles, parts and reminders are upserted by id, log
- * entries and odometer readings are replaced, and conversations are left
- * untouched.
+ * Re-running is safe and resets the demo: vehicles, parts and reminders are
+ * upserted by id, log entries and odometer readings are replaced, and the
+ * agent's conversations, proposals and audit rows are cleared.
  */
 const ORG = DEMO_ORG_ID;
 const USER = DEMO_USER_ID;
@@ -184,6 +184,14 @@ async function seedFleet() {
       { vehicleId: VEHICLES.ranger, value: 412.5, readingDate: new Date("2026-12-05"), source: "manual" as const },
     ].map((r) => ({ ...r, orgId: ORG, createdBy: USER })),
   });
+
+  // A true demo reset: the fleet above plus an empty agent history, so a fresh
+  // seed always starts from the same place (no proposals, no audit rows).
+  // Order matters: messages and proposals belong to conversations.
+  await prisma.maiMessage.deleteMany({ where: { conversation: { orgId: ORG } } });
+  await prisma.maiProposal.deleteMany({ where: { orgId: ORG } });
+  await prisma.maiConversation.deleteMany({ where: { orgId: ORG } });
+  await prisma.maiAuditEvent.deleteMany({ where: { orgId: ORG } });
 
   return { vehicles: vehicles.length, parts: parts.length, reminders: reminders.length };
 }
