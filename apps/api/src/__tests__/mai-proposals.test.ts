@@ -290,7 +290,7 @@ describe("executeProposalActions (fake tx)", () => {
   it("writes exactly one audit row for every action type", async () => {
     const { tx } = fakeTx();
     const actions: ValidatedAction[] = [
-      { type: "create_vehicle", data: { name: "Trailer", type: "travel_trailer", unit: "km", fuel: "other" } },
+      { type: "create_vehicle", data: { name: "Trailer", type: "travel_trailer", unit: "km", fuel: "other", currentUsage: 0 } },
       { type: "update_vehicle", vehicleId: VEHICLE_ID, data: { notes: "Serviced" } },
       { type: "add_odometer_reading", vehicleId: VEHICLE_ID, data: { value: 101_000 } },
       createPartAction,
@@ -298,12 +298,12 @@ describe("executeProposalActions (fake tx)", () => {
       {
         type: "create_reminder",
         vehicleId: VEHICLE_ID,
-        data: { vehicleId: VEHICLE_ID, description: "Inspect brakes", kind: "date", dueDate: "2027-01-01" },
+        data: { vehicleId: VEHICLE_ID, description: "Inspect brakes", kind: "date", dueDate: "2027-01-01", recurrence: "once" },
       },
       {
         type: "create_log_entry",
         vehicleId: VEHICLE_ID,
-        data: { vehicleId: VEHICLE_ID, date: "2026-12-10", description: "Inspection" },
+        data: { vehicleId: VEHICLE_ID, date: "2026-12-10", description: "Inspection", type: "preventive", costCents: 0 },
       },
     ];
     const results = await executeProposalActions(tx, "org1", "user1", actions);
