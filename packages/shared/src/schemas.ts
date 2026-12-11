@@ -107,7 +107,8 @@ export const updateVehicleSchema = z.object({
   type: vehicleTypeSchema.optional(),
   fuel: fuelTypeSchema.optional(),
   unit: usageUnitSchema.optional(),
-  currentUsage: z.number().min(0).optional(),
+  // currentUsage intentionally omitted: odometer changes go through
+  // add_odometer_reading so the rollback rule and reading row always apply.
   color: z.string().max(7).optional(),
   vin: z.string().max(17).optional(),
   licensePlate: z.string().max(20).optional(),

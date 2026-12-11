@@ -424,6 +424,113 @@ describe("approveProposal / rejectProposal (fake prisma)", () => {
   });
 });
 
+describe("create_log_entry part ownership (threat model T5)", () => {
+  const OTHER_VEHICLE_ID = "44444444-4444-4444-4444-444444444444";
+  const OTHER_PART_ID = "55555555-5555-5555-5555-555555555555";
+
+  /** A parts table the fake lookup actually filters, like the org-scoped query. */
+  function txWithParts(parts: Array<{ id: string; orgId: string; vehicleId: string }>) {
+    return fakeTx({
+      part: {
+        findFirst: vi.fn(
+          async ({ where }: { where: { id: string; orgId: string; deletedAt: null } }) =>
+            parts.find((p) => p.id === where.id && p.orgId === where.orgId) ?? null,
+        ),
+        create: vi.fn(),
+        update: vi.fn(),
+      },
+    });
+  }
+
+  function logActionWithPart(partId: string): ValidatedAction {
+    const r = validateAction({
+      type: "create_log_entry",
+      data: {
+        vehicleId: VEHICLE_ID,
+        date: "2026-12-10",
+        description: "Oil change",
+        // Above the current odometer (100,000): a missing ownership check would
+        // also write a reading and bump the vehicle before the log row.
+        usageValue: 120_000,
+        partId,
+      },
+    });
+    if (!r.ok) throw new Error(`fixture should validate: ${r.errors.join("; ")}`);
+    return r.action;
+  }
+
+  it("rejects a part that belongs to another vehicle in the same org", async () => {
+    const { tx } = txWithParts([{ id: OTHER_PART_ID, orgId: "org1", vehicleId: OTHER_VEHICLE_ID }]);
+    await expect(
+      executeProposalActions(tx, "org1", "user1", [logActionWithPart(OTHER_PART_ID)]),
+    ).rejects.toMatchObject({ code: "mai.proposalStale" });
+    // Nothing at all was written: no log row, no reading, no odometer bump.
+    expect(tx.logEntry.create).not.toHaveBeenCalled();
+    expect(tx.odometerReading.create).not.toHaveBeenCalled();
+    expect(tx.vehicle.update).not.toHaveBeenCalled();
+    expect(tx.maiAuditEvent.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects a part id from another organization", async () => {
+    const { tx } = txWithParts([{ id: OTHER_PART_ID, orgId: "org2", vehicleId: VEHICLE_ID }]);
+    await expect(
+      executeProposalActions(tx, "org1", "user1", [logActionWithPart(OTHER_PART_ID)]),
+    ).rejects.toMatchObject({ code: "mai.proposalStale" });
+    expect(tx.logEntry.create).not.toHaveBeenCalled();
+    expect(tx.odometerReading.create).not.toHaveBeenCalled();
+    expect(tx.vehicle.update).not.toHaveBeenCalled();
+  });
+
+  it("accepts a part that belongs to the target vehicle", async () => {
+    const { tx } = txWithParts([{ id: PART_ID, orgId: "org1", vehicleId: VEHICLE_ID }]);
+    const results = await executeProposalActions(tx, "org1", "user1", [logActionWithPart(PART_ID)]);
+    expect(results[0]!.type).toBe("create_log_entry");
+    expect(tx.logEntry.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ partId: PART_ID, vehicleId: VEHICLE_ID }),
+      }),
+    );
+  });
+});
+
+describe("update_vehicle cannot move the odometer", () => {
+  it("rejects currentUsage in an update_vehicle proposal and names the right tool", () => {
+    const r = validateAction({
+      type: "update_vehicle",
+      data: { vehicleId: VEHICLE_ID, currentUsage: 1 },
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.errors.join(" ")).toMatch(/currentUsage/);
+      expect(r.errors.join(" ")).toMatch(/add_odometer_reading/);
+    }
+  });
+
+  it("still accepts profile-only updates", () => {
+    const r = validateAction({
+      type: "update_vehicle",
+      data: { vehicleId: VEHICLE_ID, notes: "Serviced", color: "#ff0000" },
+    });
+    expect(r.ok).toBe(true);
+  });
+
+  it("executor refuses a stored payload that still carries currentUsage", async () => {
+    // Proposals persisted before the schema fix bypass Zod on approve; the
+    // executor must still never write the odometer outside the reading path.
+    const { tx } = fakeTx();
+    const legacy = {
+      type: "update_vehicle",
+      vehicleId: VEHICLE_ID,
+      data: { currentUsage: 1 },
+    } as unknown as ValidatedAction;
+    await expect(executeProposalActions(tx, "org1", "user1", [legacy])).rejects.toMatchObject({
+      code: "mai.proposalStale",
+    });
+    expect(tx.vehicle.update).not.toHaveBeenCalled();
+    expect(tx.maiAuditEvent.create).not.toHaveBeenCalled();
+  });
+});
+
 describe("flexible date coercion in validateAction", () => {
   it("converts written dates to ISO for create_log_entry (17-jun-2026 regression)", async () => {
     const { parseFlexibleDate } = await import("@mai/shared");

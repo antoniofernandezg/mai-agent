@@ -123,6 +123,15 @@ async function executeAction(
         // vehicle and its parts, so a proposal cannot do it silently.
         throw new ProposalStaleError("vehicles.unitChange", "unit changes are not allowed via proposals");
       }
+      // Defense in depth: proposals stored before currentUsage was removed
+      // from updateVehicleSchema bypass Zod on approve, so the executor itself
+      // must never write the odometer outside the add_odometer_reading path.
+      if ("currentUsage" in action.data) {
+        throw new ProposalStaleError(
+          "mai.proposalStale",
+          "currentUsage changes must go through add_odometer_reading",
+        );
+      }
       await tx.vehicle.update({ where: { id: vehicle.id }, data: action.data as Prisma.VehicleUpdateInput });
       await audit(tx, orgId, userId, ctx, {
         action: "vehicle.update",
@@ -252,6 +261,14 @@ async function executeAction(
     case "create_log_entry": {
       const vehicle = await requireVehicle(tx, orgId, action.vehicleId);
       const d = action.data;
+      // Ids from the model are never trusted (threat model T5): the part must
+      // exist in this org AND belong to the vehicle the entry is written for.
+      if (d.partId) {
+        const part = await requirePart(tx, orgId, d.partId);
+        if (part.vehicleId !== vehicle.id) {
+          throw new ProposalStaleError("mai.proposalStale", "part does not belong to vehicle");
+        }
+      }
       // Backdated entries (usage below current) are legitimate historical
       // records, so there is no rollback check here (that rule belongs to
       // odometer readings). Only an entry ABOVE the current odometer records a

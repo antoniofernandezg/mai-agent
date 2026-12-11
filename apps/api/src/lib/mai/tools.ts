@@ -404,6 +404,16 @@ export function validateAction(action: ProposedAction):
     case "update_vehicle": {
       const vehicleId = uuid.safeParse(data.vehicleId);
       if (!vehicleId.success) return { ok: false, errors: ["vehicleId: must be a vehicle id (uuid)"] };
+      // The odometer is not a profile field: reject it with a pointer to the
+      // one action that enforces the rollback rule and writes a reading row.
+      if (data.currentUsage !== undefined) {
+        return {
+          ok: false,
+          errors: [
+            "currentUsage: cannot be set via update_vehicle — use add_odometer_reading so the rollback rule and reading row apply",
+          ],
+        };
+      }
       const r = dataSchemas.update_vehicle.safeParse(data);
       return r.success
         ? { ok: true, action: { type: "update_vehicle", vehicleId: vehicleId.data, data: r.data } }

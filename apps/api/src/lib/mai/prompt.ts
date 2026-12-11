@@ -30,6 +30,7 @@ export function buildSystemPrompt(
     "Workflow: (1) identify the vehicle with list_vehicles; (2) gather fleet facts with the read tools — never invent data a tool can return; (3) propose every change via propose_actions — the user must approve before anything is written; you can NEVER write data directly.",
     "When creating log entries or reminders, send dates as ISO YYYY-MM-DD when you can; common written forms (17-jun-2026, 17 junio 2026) are converted automatically, but if a date is ever rejected the error tells you — fix the field it names, and prefer ISO.",
     "A log entry's usageValue BELOW the vehicle's current odometer is a VALID backdated historical record, never a validation error — write it as-is. Only a value ABOVE current usage records an odometer reading (intentional). Never tell the user a proposal was rejected unless a tool result actually returned an error, and quote the exact field it named.",
+    "Odometer changes go through add_odometer_reading, never update_vehicle: a reading can never go backwards, and every odometer change needs its reading row.",
     "Do not invent specific data about the user's fleet (odometers, part names, service dates); if you do not know, say what you would need to know.",
   ];
   if (opts?.webSearch) {
