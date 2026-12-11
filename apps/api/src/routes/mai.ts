@@ -71,20 +71,25 @@ export async function maiRoutes(app: FastifyInstance) {
     webSearch: boolean;
   } | null> => {
     const config = await prisma.maiConfig.findUnique({ where: { orgId: req.auth.orgId } });
-    if (!config?.enabled || !config.apiKeyEncrypted) {
+    // A custom endpoint may be a keyless local server (Ollama ignores the
+    // Authorization header); every other provider needs a stored key.
+    const keylessCustom = config?.provider === "custom";
+    if (!config?.enabled || (!config.apiKeyEncrypted && !keylessCustom)) {
       reply.status(400).send({ error: { code: "mai.notConfigured" } });
       return null;
     }
     const provider = config.provider as MaiProvider;
-    let apiKey: string;
-    try {
-      apiKey = decryptSecret(config.apiKeyEncrypted);
-    } catch (err) {
-      if (err instanceof MaiCryptoError) {
-        reply.status(500).send({ error: { code: err.code } });
-        return null;
+    let apiKey = "";
+    if (config.apiKeyEncrypted) {
+      try {
+        apiKey = decryptSecret(config.apiKeyEncrypted);
+      } catch (err) {
+        if (err instanceof MaiCryptoError) {
+          reply.status(500).send({ error: { code: err.code } });
+          return null;
+        }
+        throw err;
       }
-      throw err;
     }
     try {
       // Per-turn SSRF re-validation (DNS rebinding / TOCTOU — see
@@ -178,7 +183,9 @@ export async function maiRoutes(app: FastifyInstance) {
     // Omitted = keep existing. A default of `false` here once silently switched
     // a configured agent off whenever a save did not resend the toggle.
     const nextEnabled = data.enabled ?? existing?.enabled ?? false;
-    if (nextEnabled && !nextKey) {
+    // `custom` may point at a keyless local server (Ollama & friends); hosted
+    // providers still require a key before the agent can be enabled.
+    if (nextEnabled && !nextKey && data.provider !== "custom") {
       return reply.status(400).send({ error: { code: "mai.keyRequired" } });
     }
 
@@ -224,18 +231,21 @@ export async function maiRoutes(app: FastifyInstance) {
 
   app.post("/mai/config/test", async (req, reply) => {
     const config = await prisma.maiConfig.findUnique({ where: { orgId: req.auth.orgId } });
-    if (!config?.apiKeyEncrypted) {
+    // Keyless custom endpoints (local model servers) can be tested too.
+    if (!config?.apiKeyEncrypted && config?.provider !== "custom") {
       return reply.status(400).send({ error: { code: "mai.notConfigured" } });
     }
 
-    let apiKey: string;
-    try {
-      apiKey = decryptSecret(config.apiKeyEncrypted);
-    } catch (err) {
-      if (err instanceof MaiCryptoError) {
-        return reply.status(500).send({ error: { code: err.code } });
+    let apiKey = "";
+    if (config.apiKeyEncrypted) {
+      try {
+        apiKey = decryptSecret(config.apiKeyEncrypted);
+      } catch (err) {
+        if (err instanceof MaiCryptoError) {
+          return reply.status(500).send({ error: { code: err.code } });
+        }
+        throw err;
       }
-      throw err;
     }
 
     let endpoint: ResolvedEndpoint;
@@ -282,7 +292,7 @@ export async function maiRoutes(app: FastifyInstance) {
     const config = await prisma.maiConfig.findUnique({ where: { orgId: req.auth.orgId } });
     const provider = (config?.provider ?? null) as MaiProvider | null;
     return {
-      enabled: Boolean(config?.enabled && config.apiKeyEncrypted),
+      enabled: Boolean(config?.enabled && (config.apiKeyEncrypted || config.provider === "custom")),
       provider,
       webSearch: provider ? effectiveWebSearch(provider) : false,
     };

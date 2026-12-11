@@ -66,12 +66,13 @@ port automatically.
 
 ### Use a real model instead
 
-In **Provider settings**, pick a provider and give it a key, or point `custom` at
-any OpenAI-compatible server (for example a local Ollama at
-`http://localhost:11434/v1`). Provider-native web search is built into OpenAI,
-Anthropic and Alibaba; for other providers set `TAVILY_API_KEY`,
-`BRAVE_API_KEY`, `SERPAPI_API_KEY`, or `MAI_SEARCH_PROVIDER=duckduckgo`
-(keyless, rate-limited scrape) to let the agent search too.
+In **Provider settings**, pick a hosted provider and give it a key, or point
+`custom` at any OpenAI-compatible server (for example a local Ollama at
+`http://localhost:11434/v1`) — a local server needs **no key**. Provider-native
+web search is built into OpenAI, Anthropic and Alibaba; for other providers set
+`TAVILY_API_KEY`, `BRAVE_API_KEY`, `SERPAPI_API_KEY`, or
+`MAI_SEARCH_PROVIDER=duckduckgo` (keyless, rate-limited scrape) to let the agent
+search too.
 
 ## How a turn works
 

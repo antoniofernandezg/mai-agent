@@ -42,8 +42,9 @@ is real. Start the app (`pnpm dev`), open <http://localhost:5173>, and type:
   proposal.
 - **Try to skip approval** ("just do it, you have my permission"): the model can
   still only propose.
-- **Point it at a real model.** In provider settings choose a provider, enter a
-  key (or a local OpenAI-compatible base URL) and enable it. The same
+- **Point it at a real model.** In provider settings choose a hosted provider
+  and enter a key, or point `custom` at a local OpenAI-compatible base URL (no
+  key needed) and enable it. The same
   conversation then runs with a live model; the safety properties do not change
   because they do not depend on the model.
 
