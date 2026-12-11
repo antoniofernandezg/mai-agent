@@ -278,6 +278,7 @@ export async function runAgentConversation(opts: {
   const tools = toolsForEndpoint(opts.provider);
   const history = opts.history;
   let assistantMessageId: string | null = null;
+  let finished = false;
 
   for (let iteration = 0; iteration < MAX_TOOL_ITERATIONS; iteration++) {
     let assistantText = "";
@@ -305,6 +306,7 @@ export async function runAgentConversation(opts: {
         });
         assistantMessageId = saved.id;
       }
+      finished = true;
       break;
     }
 
@@ -374,6 +376,21 @@ export async function runAgentConversation(opts: {
       history.push({ role: "tool", toolCallId: call.id, name: call.name, content });
       opts.events?.onToolEnd?.(call.name);
     }
+  }
+
+  // The iteration cap was reached without a final answer: persist and stream a
+  // closing line so the turn never ends on tool results with no assistant text
+  // (the UI would show "done" with nothing to read).
+  if (!finished) {
+    const closing =
+      opts.locale === "es"
+        ? `Me detuve después de ${MAX_TOOL_ITERATIONS} llamadas a herramientas (el límite por turno). Todo lo anterior queda guardado; envía otro mensaje y continúo desde ahí.`
+        : `I stopped after ${MAX_TOOL_ITERATIONS} tool calls (the per-turn limit). Everything above is saved; send another message and I will continue from there.`;
+    opts.events?.onDelta?.(closing);
+    const saved = await prisma.maiMessage.create({
+      data: { conversationId: opts.conversationId, role: "assistant", content: closing },
+    });
+    assistantMessageId = saved.id;
   }
 
   return { assistantMessageId };

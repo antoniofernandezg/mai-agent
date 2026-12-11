@@ -210,7 +210,7 @@ MaiConfig (one row per org)   MaiAuditEvent
 |---|---|
 | Provider unreachable / bad key | SSE `error` with a dotted code; the partial text is kept |
 | Model returns invalid action JSON | Tool result lists field errors; the model retries; nothing stored |
-| Model keeps calling tools | Loop stops at 8 iterations |
+| Model keeps calling tools | Loop stops at 8 iterations and persists a closing assistant message |
 | Client disconnects | Model call aborted, partial text persisted |
 | Proposal expired / already decided | `409` with a distinct code; the card explains it |
 | Rows changed since the proposal | `409 mai.proposalStale`; ask again |

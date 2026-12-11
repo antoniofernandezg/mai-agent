@@ -196,4 +196,59 @@ describe("runAgentConversation (replay provider, fake database)", () => {
     const toolResults = db.messages.filter((m) => m.role === "tool");
     expect(toolResults).toHaveLength(8);
   });
+
+  it("persists and streams a closing message when the iteration cap is hit", async () => {
+    reset();
+    // A fake provider that always returns a tool call: the turn can only end
+    // at the cap, and it must still end with a final assistant message.
+    const endpoint = endpointWith(
+      Array.from({ length: 9 }, () => ({
+        toolCalls: [{ name: "get_reminders", arguments: {} }],
+      })),
+    );
+    const deltas: string[] = [];
+
+    const result = await runAgentConversation({
+      conversationId: "conv-5",
+      orgId: "org-1",
+      provider: "replay",
+      endpoint,
+      apiKey: "",
+      locale: "en",
+      history: [{ role: "system", content: "system" }, { role: "user", content: "loop forever" }],
+      events: { onDelta: (t) => deltas.push(t) },
+    });
+
+    const assistants = db.messages.filter((m) => m.role === "assistant");
+    const last = assistants.at(-1)!;
+    // A plain assistant line (not a tool-call request) that names the cap...
+    expect(last.toolCalls).toBeUndefined();
+    expect(String(last.content)).toContain("8 tool calls");
+    // ...persisted, returned as the turn's message, and streamed to the client.
+    expect(result.assistantMessageId).toBe(last.id);
+    expect(deltas.join("")).toContain("8 tool calls");
+  });
+
+  it("writes the cutoff message in the turn's locale (es)", async () => {
+    reset();
+    const endpoint = endpointWith(
+      Array.from({ length: 9 }, () => ({
+        toolCalls: [{ name: "get_reminders", arguments: {} }],
+      })),
+    );
+
+    const result = await runAgentConversation({
+      conversationId: "conv-6",
+      orgId: "org-1",
+      provider: "replay",
+      endpoint,
+      apiKey: "",
+      locale: "es",
+      history: [{ role: "system", content: "system" }, { role: "user", content: "repite por siempre" }],
+    });
+
+    const last = db.messages.filter((m) => m.role === "assistant").at(-1)!;
+    expect(String(last.content)).toContain("8 llamadas a herramientas");
+    expect(result.assistantMessageId).toBe(last.id);
+  });
 });
