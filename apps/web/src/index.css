@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Design tokens. Components use semantic utilities (bg-card, text-muted-foreground,
+ * text-status-danger…) built from these variables; both themes must keep working.
+ */
+:root {
+  color-scheme: light;
+  --background: #fafbfd;
+  --foreground: #101a33;
+  --card: #f2f5f9;
+  --card-foreground: #101a33;
+  --popover: #ffffff;
+  --popover-foreground: #101a33;
+  --primary: #101a33;
+  --primary-foreground: #f8fafc;
+  --secondary: #edf0f5;
+  --secondary-foreground: #101a33;
+  --muted: #edf0f5;
+  --muted-foreground: #5b6779;
+  --accent: #edf0f5;
+  --accent-foreground: #101a33;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e3e8ef;
+  --input: #d8dee8;
+  --ring: #17809f;
+  --brand-text: #101a33;
+  --teal-500: #17809f;
+  --teal-700: #0f5d75;
+  --teal-050: #e6f3f7;
+  --status-safe: #15803d;
+  --status-warning: #b45309;
+  --status-critical: #dc2626;
+  --status-info: #17809f;
+  --status-safe-text: #166534;
+  --status-warning-text: #92400e;
+  --status-critical-text: #991b1b;
+  --status-info-text: #0f5d75;
+  --radius: 0.75rem;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b1220;
+  --foreground: #f1f5f9;
+  --card: #111a2c;
+  --card-foreground: #f1f5f9;
+  --popover: #131e33;
+  --popover-foreground: #f1f5f9;
+  --primary: #1a2650;
+  --primary-foreground: #f8fafc;
+  --secondary: #1a2540;
+  --secondary-foreground: #f1f5f9;
+  --muted: #16213a;
+  --muted-foreground: #a3b1c6;
+  --accent: #1a2540;
+  --accent-foreground: #f1f5f9;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgba(148, 163, 184, 0.14);
+  --input: rgba(148, 163, 184, 0.24);
+  --ring: #2fa8c9;
+  --brand-text: #7fc4d8;
+  --teal-500: #2fa8c9;
+  --teal-700: #7fc4d8;
+  --teal-050: #123240;
+  --status-safe: #4ade80;
+  --status-warning: #fbbf24;
+  --status-critical: #f87171;
+  --status-info: #2fa8c9;
+  --status-safe-text: #4ade80;
+  --status-warning-text: #fbbf24;
+  --status-critical-text: #f87171;
+  --status-info-text: #7fc4d8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand-text: var(--brand-text);
+  --color-teal-500: var(--teal-500);
+  --color-teal-700: var(--teal-700);
+  --color-teal-050: var(--teal-050);
+  --color-status-safe: var(--status-safe);
+  --color-status-warning: var(--status-warning);
+  --color-status-critical: var(--status-critical);
+  --color-status-info: var(--status-info);
+  --color-status-safe-text: var(--status-safe-text);
+  --color-status-warning-text: var(--status-warning-text);
+  --color-status-critical-text: var(--status-critical-text);
+  --color-status-info-text: var(--status-info-text);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/* Typing indicator: three dots on a 900ms loop, staggered. */
+@keyframes mai-typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.mai-typing-dot {
+  animation: mai-typing 900ms ease-in-out infinite;
+}
+
+.mai-typing-dot-2 {
+  animation-delay: 150ms;
+}
+
+.mai-typing-dot-3 {
+  animation-delay: 300ms;
+}
+
+/* Motion-sensitive users: keep the typing indicator static (no infinite loop) */
+@media (prefers-reduced-motion: reduce) {
+  .mai-typing-dot,
+  .mai-typing-dot-2,
+  .mai-typing-dot-3 {
+    animation: none;
+  }
+}

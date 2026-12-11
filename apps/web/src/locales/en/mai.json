@@ -1,0 +1,115 @@
+{
+  "app": {
+    "title": "MAI — fleet maintenance agent",
+    "subtitle": "Approval-gated LLM agent · reference implementation",
+    "providerChip": "{{provider}}",
+    "disabledChip": "agent disabled",
+    "disabledHint": "The agent is disabled. Pick a provider in Settings (the seeded default is the replay provider, which needs no key and no network).",
+    "toggleTheme": "Toggle light and dark theme"
+  },
+  "mai": {
+    "title": "MAI",
+    "inputPlaceholder": "Ask about a vehicle, or describe a service to record…",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "Thinking…",
+    "noConversationsHint": "Ask about a vehicle in the demo fleet, or describe a service you just did. MAI reads the fleet with tools and proposes changes you approve.",
+    "suggestions": [
+      "My F-150 needs an oil change at 82,000 miles",
+      "What is overdue on the CR-V?",
+      "The Ranger's belt is squealing"
+    ],
+    "tools": {
+      "list_vehicles": "Listing your vehicles…",
+      "get_vehicle": "Reading the vehicle…",
+      "get_vehicle_parts": "Checking tracked parts…",
+      "get_vehicle_alerts": "Checking alerts…",
+      "get_reminders": "Checking reminders…",
+      "propose_actions": "Preparing a proposal…",
+      "search_maintenance_specs": "Searching maintenance specs…"
+    },
+    "conversations": {
+      "title": "Conversations",
+      "new": "New chat",
+      "untitled": "Untitled chat",
+      "empty": "No conversations yet."
+    },
+    "proposal": {
+      "title": "Proposed changes · needs your approval",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved": "Applied",
+      "rejected": "Rejected",
+      "expired": "Expired",
+      "auditNote": "recorded in the audit trail",
+      "expiresInHours_one": "expires in {{count}}h",
+      "expiresInHours_other": "expires in {{count}}h",
+      "expiresInMinutes_one": "expires in {{count}}m",
+      "expiresInMinutes_other": "expires in {{count}}m",
+      "actions": {
+        "create_vehicle": "Create vehicle",
+        "update_vehicle": "Update vehicle",
+        "add_odometer_reading": "Record odometer",
+        "create_part": "Add part",
+        "update_part": "Update part",
+        "create_reminder": "Add reminder",
+        "create_log_entry": "Add log entry"
+      }
+    },
+    "settings": {
+      "title": "Provider settings",
+      "loading": "Loading…",
+      "provider": "Provider",
+      "model": "Model",
+      "modelPlaceholder": "provider default",
+      "baseUrl": "Base URL (OpenAI-compatible)",
+      "baseUrlPlaceholder": "http://localhost:11434/v1",
+      "apiKey": "API key",
+      "apiKeyPlaceholder": "stored encrypted, never shown again",
+      "apiKeySaved": "A key is stored ({{masked}}). Leave empty to keep it.",
+      "enabled": "Agent enabled",
+      "save": "Save",
+      "test": "Test connection",
+      "saved": "Settings saved",
+      "testOk": "The provider answered",
+      "searchNative": "Web search: built into this provider",
+      "searchApp": "Web search: app-side via {{provider}}",
+      "searchNone": "Web search: unavailable (answers rely on fleet data and model knowledge)"
+    },
+    "errors": {
+      "requestFailed": "Something went wrong. Please try again.",
+      "notConfigured": "The agent is not configured yet. Choose a provider in Settings.",
+      "keyRequired": "An API key is required to enable the agent.",
+      "baseUrlInvalid": "That base URL is not allowed (blocked address or invalid scheme).",
+      "providerUnreachable": "The provider host could not be reached.",
+      "providerAuthFailed": "The provider rejected the API key.",
+      "providerError": "The provider returned an error.",
+      "rateLimited": "Too many messages in a row. Wait a moment and try again.",
+      "conversationBusy": "This conversation is still answering. Wait for it to finish.",
+      "proposalAlreadyDecided": "This proposal was already decided.",
+      "proposalExpired": "This proposal expired (24 hour limit). Ask again to get a fresh one.",
+      "proposalStale": "The data changed since this proposal was created. Ask again.",
+      "encryptionUnavailable": "The server cannot encrypt keys (MAI_ENCRYPTION_KEY is missing).",
+      "decryptFailed": "The stored key could not be decrypted. Save it again.",
+      "replayScriptInvalid": "The replay scenario could not be loaded.",
+      "notFound": "Not found."
+    }
+  },
+  "fleet": {
+    "title": "Demo fleet",
+    "vehicles": "Vehicles",
+    "alerts": "Alerts",
+    "parts": "Tracked parts",
+    "logs": "Recent log entries",
+    "audit": "Agent audit trail",
+    "auditEmpty": "No agent activity yet.",
+    "noAlerts": "Nothing needs attention.",
+    "noBaseline": "No last-service baseline yet",
+    "reminder": "reminder",
+    "level": {
+      "urgent": "urgent",
+      "warning": "warning",
+      "info": "info"
+    }
+  }
+}

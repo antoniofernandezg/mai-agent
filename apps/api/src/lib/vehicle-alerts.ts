@@ -17,12 +17,6 @@ export type VehicleAlert = {
   daysLeft: number | null;
 };
 
-function num(v: unknown): number | null {
-  if (v === null || v === undefined) return null;
-  const n = Number(v);
-  return Number.isFinite(n) ? n : null;
-}
-
 /**
  * Compute the maintenance alerts of one vehicle with the pure shared engine.
  * Alerts are computed on read, never stored: category rollups over worn parts

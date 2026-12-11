@@ -7,7 +7,7 @@ import path from "node:path";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export function loadRootEnv() {
-  let text = "";
+  let text;
   try {
     text = readFileSync(path.join(root, ".env"), "utf8");
   } catch {

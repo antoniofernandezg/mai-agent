@@ -1,4 +1,4 @@
-import { PartCategory, UsageUnit } from "./enums.js";
+import { PartCategory } from "./enums.js";
 
 export interface ClassifyInput {
   category: string | null | undefined;
