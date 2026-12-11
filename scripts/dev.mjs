@@ -1,14 +1,22 @@
 #!/usr/bin/env node
 // `pnpm dev`: starts the API and the web dev server together.
-// The API needs the root `.env`; the web dev server proxies /api to it.
+// The API gets the root `.env`; the web dev server proxies /api to it on the
+// same port, so `PORT=3101 pnpm dev` keeps the two in step.
 import { spawn } from "node:child_process";
 import { loadRootEnv } from "./load-root-env.mjs";
 
 loadRootEnv();
 
+const apiPort = process.env.PORT || "3001";
+const env = {
+  ...process.env,
+  // An explicit value wins; otherwise follow whatever port the API got.
+  VITE_API_PROXY_TARGET: process.env.VITE_API_PROXY_TARGET || `http://127.0.0.1:${apiPort}`,
+};
+
 const children = [
-  spawn("pnpm", ["--filter", "@mai/api", "dev"], { stdio: "inherit" }),
-  spawn("pnpm", ["--filter", "@mai/web", "dev"], { stdio: "inherit", cwd: undefined }),
+  spawn("pnpm", ["--filter", "@mai/api", "dev"], { stdio: "inherit", env }),
+  spawn("pnpm", ["--filter", "@mai/web", "dev"], { stdio: "inherit", env }),
 ];
 
 let stopping = false;
