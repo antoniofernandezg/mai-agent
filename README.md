@@ -34,7 +34,7 @@ flowchart LR
 - **Security controls.** BYOK keys encrypted at rest (AES-256-GCM), an SSRF
   guard re-validated on every turn, redirects refused, and an audit trail
   written in the same transaction as the change it describes.
-- **Tests without a database or a model.** 286 unit tests on in-memory fakes
+- **Tests without a database or a model.** 302 unit tests on in-memory fakes
   and scripted model output.
 
 ## Quickstart
@@ -111,13 +111,16 @@ evaluation harness.
 ## Tests and checks
 
 ```bash
-pnpm test        # 286 unit tests, no database, no network
+pnpm test        # 302 unit tests, no database, no network
 pnpm typecheck
 pnpm lint
+pnpm build       # production build: shared, API, web
 ```
 
-CI runs exactly those three on every push. There are no integration or browser
-tests; that is a deliberate scope cut (see [docs/EVALUATION.md](docs/EVALUATION.md)).
+CI runs lint, typecheck, test, the production build and `prisma validate` on
+every push and pull request, plus a gitleaks scan of the full history. There
+are no integration or browser tests; that is a deliberate scope cut (see
+[docs/EVALUATION.md](docs/EVALUATION.md)).
 
 ## API
 
