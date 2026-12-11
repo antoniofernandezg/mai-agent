@@ -1,0 +1,342 @@
+// MAI reference implementation: the agent's own tables plus a small demo
+// fleet. The source product's multi-tenant models (organizations, users,
+// memberships, invitations) are intentionally absent: every row still carries
+// `org_id` and every query still filters on it, so the scoping code is the
+// production code, but the demo has exactly one organization (see demo-auth.ts).
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UsageUnit {
+  km
+  mi
+  hours
+}
+
+enum VehicleType {
+  car
+  pickup_truck
+  suv
+  offroad
+  camper_rv
+  travel_trailer
+  fifth_wheel
+  utility_trailer
+  classic
+  motorcycle
+  mower
+  other
+}
+
+enum FuelType {
+  gasoline
+  diesel
+  electric
+  hybrid
+  other
+}
+
+enum PartCategory {
+  electrical_wiring
+  hoses
+  injectors
+  engine
+  transmission
+  brakes
+  suspension
+  electrical
+  belts
+  filters
+  battery
+  plastic_rubber
+  cooling
+  fuel_system
+  rv_systems
+  other
+}
+
+enum PartStatus {
+  ok
+  review_soon
+  urgent
+  replaced
+}
+
+enum Criticality {
+  high
+  medium
+  low
+}
+
+enum LogType {
+  preventive
+  repair
+  diagnosis
+  inspection
+  failure
+}
+
+enum ReminderKind {
+  date
+  usage
+}
+
+enum Recurrence {
+  once
+  monthly
+  quarterly
+  semiannual
+  annual
+}
+
+enum ReadingSource {
+  manual
+  log_entry
+}
+
+enum MaiProvider {
+  openai
+  anthropic
+  deepseek
+  alibaba
+  custom
+  replay
+}
+
+enum MaiMessageRole {
+  user
+  assistant
+  tool
+}
+
+enum MaiProposalStatus {
+  pending
+  approved
+  rejected
+  expired
+}
+
+// ── Demo fleet ────────────────────────────────────────────────────────────────
+
+model Vehicle {
+  id           String      @id @default(uuid()) @db.Uuid
+  orgId        String      @map("org_id") @db.Uuid
+  name         String
+  make         String?
+  model        String?
+  year         Int?
+  type         VehicleType @default(car)
+  fuel         FuelType    @default(gasoline)
+  unit         UsageUnit   @default(km)
+  currentUsage Decimal     @default(0) @map("current_usage") @db.Decimal(12, 1)
+  color        String?
+  vin          String?
+  licensePlate String?     @map("license_plate")
+  notes        String?
+  createdBy    String?     @map("created_by") @db.Uuid
+  deletedAt    DateTime?   @map("deleted_at")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  parts            Part[]
+  logEntries       LogEntry[]
+  odometerReadings OdometerReading[]
+  reminders        Reminder[]
+  maiConversations MaiConversation[]
+
+  @@index([orgId], map: "idx_vehicles_org_active")
+  @@map("vehicles")
+}
+
+model OdometerReading {
+  id          String        @id @default(uuid()) @db.Uuid
+  orgId       String        @map("org_id") @db.Uuid
+  vehicleId   String        @map("vehicle_id") @db.Uuid
+  value       Decimal       @db.Decimal(12, 1)
+  readingDate DateTime      @map("reading_date") @db.Date
+  source      ReadingSource @default(manual)
+  createdBy   String?       @map("created_by") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId, readingDate], map: "idx_odometer_vehicle_date")
+  @@map("odometer_readings")
+}
+
+model Part {
+  id                 String       @id @default(uuid()) @db.Uuid
+  orgId              String       @map("org_id") @db.Uuid
+  vehicleId          String       @map("vehicle_id") @db.Uuid
+  name               String
+  category           PartCategory @default(other)
+  status             PartStatus   @default(ok)
+  partNumber         String?      @map("part_number")
+  criticality        Criticality  @default(medium)
+  core               Boolean      @default(false)
+  lastServiceDate    DateTime?    @map("last_service_date") @db.Date
+  cycleValue         Decimal?     @map("cycle_value") @db.Decimal(12, 1)
+  usageAtLastService Decimal?     @map("usage_at_last_service") @db.Decimal(12, 1)
+  timeCycleMonths    Int?         @map("time_cycle_months")
+  notes              String?
+  createdBy          String?      @map("created_by") @db.Uuid
+  deletedAt          DateTime?    @map("deleted_at")
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
+
+  vehicle    Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  logEntries LogEntry[]
+
+  @@index([orgId, vehicleId], map: "idx_parts_org_vehicle")
+  @@index([orgId, status], map: "idx_parts_org_status")
+  @@map("parts")
+}
+
+model LogEntry {
+  id          String    @id @default(uuid()) @db.Uuid
+  orgId       String    @map("org_id") @db.Uuid
+  vehicleId   String    @map("vehicle_id") @db.Uuid
+  partId      String?   @map("part_id") @db.Uuid
+  date        DateTime  @db.Date
+  type        LogType   @default(preventive)
+  description String
+  usageValue  Decimal?  @map("usage_value") @db.Decimal(12, 1)
+  costCents   BigInt    @default(0) @map("cost_cents")
+  currency    String?   @db.Char(3)
+  mechanic    String?
+  createdBy   String?   @map("created_by") @db.Uuid
+  deletedAt   DateTime? @map("deleted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  part    Part?   @relation(fields: [partId], references: [id], onDelete: SetNull)
+
+  @@index([orgId, vehicleId, date], map: "idx_logs_org_vehicle_date")
+  @@map("log_entries")
+}
+
+model Reminder {
+  id              String       @id @default(uuid()) @db.Uuid
+  orgId           String       @map("org_id") @db.Uuid
+  vehicleId       String       @map("vehicle_id") @db.Uuid
+  description     String
+  kind            ReminderKind @default(date)
+  dueDate         DateTime?    @map("due_date") @db.Date
+  recurrence      Recurrence   @default(once)
+  dueUsageValue   Decimal?     @map("due_usage_value") @db.Decimal(12, 1)
+  recurEveryValue Decimal?     @map("recur_every_value") @db.Decimal(12, 1)
+  active          Boolean      @default(true)
+  completedAt     DateTime?    @map("completed_at")
+  parentId        String?      @map("parent_id") @db.Uuid
+  createdBy       String?      @map("created_by") @db.Uuid
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  vehicle  Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  parent   Reminder?  @relation("ReminderChain", fields: [parentId], references: [id])
+  children Reminder[] @relation("ReminderChain")
+
+  @@index([orgId, active, dueDate], map: "idx_reminders_org_active_due")
+  @@map("reminders")
+}
+
+// ── Agent ─────────────────────────────────────────────────────────────────────
+
+/// Per-organization provider configuration. The API key is stored encrypted
+/// (AES-256-GCM, see lib/mai/crypto.ts) and is only ever returned masked.
+model MaiConfig {
+  id              String      @id @default(uuid()) @db.Uuid
+  orgId           String      @unique @map("org_id") @db.Uuid
+  provider        MaiProvider @default(openai)
+  model           String?
+  baseUrl         String?     @map("base_url")
+  apiKeyEncrypted String?     @map("api_key_encrypted")
+  enabled         Boolean     @default(false)
+  updatedBy       String?     @map("updated_by") @db.Uuid
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  @@map("mai_configs")
+}
+
+model MaiConversation {
+  id        String   @id @default(uuid()) @db.Uuid
+  orgId     String   @map("org_id") @db.Uuid
+  vehicleId String?  @map("vehicle_id") @db.Uuid
+  title     String?
+  createdBy String?  @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  vehicle   Vehicle?      @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  messages  MaiMessage[]
+  proposals MaiProposal[]
+
+  @@index([orgId, createdAt], map: "idx_mai_conversations_org_created")
+  @@map("mai_conversations")
+}
+
+/// One chat turn. An assistant message carries the tool calls it requested in
+/// `tool_calls`; each tool result is stored as its own `tool`-role message.
+model MaiMessage {
+  id             String         @id @default(uuid()) @db.Uuid
+  conversationId String         @map("conversation_id") @db.Uuid
+  userId         String?        @map("user_id") @db.Uuid
+  role           MaiMessageRole
+  content        String         @db.Text
+  toolCalls      Json?          @map("tool_calls")
+  toolName       String?        @map("tool_name")
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  conversation MaiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt], map: "idx_mai_messages_conversation_created")
+  @@map("mai_messages")
+}
+
+/// A proposed set of actions, persisted as JSON and executed only after an
+/// explicit approval (see lib/mai/proposals.ts).
+model MaiProposal {
+  id             String            @id @default(uuid()) @db.Uuid
+  orgId          String            @map("org_id") @db.Uuid
+  conversationId String            @map("conversation_id") @db.Uuid
+  actions        Json
+  status         MaiProposalStatus @default(pending)
+  results        Json?
+  decidedBy      String?           @map("decided_by") @db.Uuid
+  decidedAt      DateTime?         @map("decided_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+
+  conversation MaiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt], map: "idx_mai_proposals_conversation_created")
+  @@map("mai_proposals")
+}
+
+/// What the agent did to the fleet and who decided it. Written inside the
+/// same transaction as the change it describes, so an audit row exists if and
+/// only if the change happened.
+model MaiAuditEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  orgId          String   @map("org_id") @db.Uuid
+  userId         String?  @map("user_id") @db.Uuid
+  conversationId String?  @map("conversation_id") @db.Uuid
+  proposalId     String?  @map("proposal_id") @db.Uuid
+  action         String
+  entityType     String?  @map("entity_type")
+  // Plain text on purpose: an entity id is not always a UUID.
+  entityId       String?  @map("entity_id")
+  changes        Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([orgId, createdAt], map: "idx_mai_audit_org_created")
+  @@map("mai_audit_events")
+}
