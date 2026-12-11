@@ -1,0 +1,64 @@
+{
+  "name": "f-150-oil-change",
+  "description": "The model calls a user would trigger with: 'My F-150 needs an oil change at 82,000 miles.' Turn 1-3 gather facts with the read tools; turn 4 proposes one log entry plus two part baselines; turn 5 is the closing sentence. Tool results come from the real database, so the vehicle and part ids must match prisma/seed.ts.",
+  "turns": [
+    {
+      "toolCalls": [{ "name": "list_vehicles", "arguments": {} }]
+    },
+    {
+      "toolCalls": [
+        { "name": "get_vehicle", "arguments": { "vehicleId": "33333333-3333-4333-8333-3333333333f1" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "name": "get_vehicle_alerts", "arguments": { "vehicleId": "33333333-3333-4333-8333-3333333333f1" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        {
+          "name": "propose_actions",
+          "arguments": {
+            "actions": [
+              {
+                "type": "create_log_entry",
+                "data": {
+                  "vehicleId": "33333333-3333-4333-8333-3333333333f1",
+                  "date": "2026-12-10",
+                  "type": "preventive",
+                  "description": "Engine oil and oil filter change",
+                  "usageValue": 82000,
+                  "costCents": 8900,
+                  "mechanic": "Hillside Auto",
+                  "partId": "44444444-4444-4444-8444-444444444401"
+                }
+              },
+              {
+                "type": "update_part",
+                "data": {
+                  "partId": "44444444-4444-4444-8444-444444444401",
+                  "usageAtLastService": 82000,
+                  "lastServiceDate": "2026-12-10",
+                  "status": "ok"
+                }
+              },
+              {
+                "type": "update_part",
+                "data": {
+                  "partId": "44444444-4444-4444-8444-444444444402",
+                  "usageAtLastService": 82000,
+                  "lastServiceDate": "2026-12-10",
+                  "status": "ok"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "text": "Your F-150 is at 81,250 miles and the engine oil is overdue (about 129% of its 5,000-mile cycle). I've proposed an oil and filter change at 82,000 miles, plus updated baselines for the oil and the oil filter. Nothing is written until you approve it."
+    }
+  ]
+}
