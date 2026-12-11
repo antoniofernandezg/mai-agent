@@ -1,7 +1,8 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 
 const FORMAT_VERSION = "v1";
-// Same convention as JWT_SECRET in lib/auth.ts: strict in production, dev fallback otherwise.
+// MAI_ENCRYPTION_KEY is mandatory in production; outside production a fixed
+// dev fallback keeps local runs working. Never deploy with the fallback key.
 const DEV_FALLBACK_SECRET = "dev-mai-encryption-key-change-me";
 
 export class MaiCryptoError extends Error {
