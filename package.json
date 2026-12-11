@@ -16,7 +16,8 @@
     "typecheck": "pnpm --filter @mai/shared build && pnpm -r typecheck",
     "test": "pnpm --filter @mai/shared build && pnpm -r test",
     "migrate": "node scripts/with-env.mjs pnpm --filter @mai/api exec prisma migrate deploy",
-    "seed": "node scripts/with-env.mjs pnpm --filter @mai/api exec prisma db seed"
+    "seed": "node scripts/with-env.mjs pnpm --filter @mai/api exec prisma db seed",
+    "prisma": "node scripts/with-env.mjs pnpm --filter @mai/api exec prisma"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
