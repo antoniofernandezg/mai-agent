@@ -1,0 +1,21 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# local databases and scratch output
+*.db
+*.sqlite
+debug/
+tmp/
+
+# agent/tooling state
+.opencode/
+.graphify/
+graphify-out/
+.commandcode/
+agents/

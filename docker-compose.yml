@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      # Host port is configurable: set POSTGRES_PORT in .env if 5432 is taken.
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: mai
+      POSTGRES_PASSWORD: mai
+      POSTGRES_DB: mai_agent
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mai"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

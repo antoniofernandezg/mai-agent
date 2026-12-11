@@ -1,0 +1,26 @@
+{
+  "name": "mai-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm --filter @mai/shared build && pnpm --filter @mai/api build && pnpm --filter @mai/web build",
+    "dev": "pnpm --filter @mai/shared build && node scripts/dev.mjs",
+    "dev:api": "pnpm --filter @mai/shared build && node scripts/with-env.mjs pnpm --filter @mai/api dev",
+    "dev:web": "pnpm --filter @mai/web dev",
+    "lint": "eslint .",
+    "typecheck": "pnpm --filter @mai/shared build && pnpm -r typecheck",
+    "test": "pnpm --filter @mai/shared build && pnpm -r test",
+    "migrate": "node scripts/with-env.mjs pnpm --filter @mai/api exec prisma migrate deploy",
+    "seed": "node scripts/with-env.mjs pnpm --filter @mai/api exec prisma db seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "typescript-eslint": "^8.75.0"
+  }
+}

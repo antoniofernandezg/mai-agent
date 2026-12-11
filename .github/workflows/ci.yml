@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # The lockfile is committed, so installation must reproduce it exactly.
+      - run: pnpm install --frozen-lockfile
+
+      # Lint and typecheck run before the tests, like a merge queue would.
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # No database and no model calls: every test runs on in-memory fakes.
+      - run: pnpm test
