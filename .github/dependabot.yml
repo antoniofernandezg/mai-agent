@@ -6,6 +6,17 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      # Major migrations are planned tasks, not weekly bump PRs.
+      # zod v4: risk accepted in SECURITY.md; migrate deliberately after publication.
+      - dependency-name: "zod"
+        versions: [">=4"]
+      # Prisma 7 changes the generator/client contract; the CLI-chain audit
+      # findings are dev-time. Migrate deliberately, not via an automated bump.
+      - dependency-name: "prisma"
+        versions: [">=7"]
+      - dependency-name: "@prisma/client"
+        versions: [">=7"]
     groups:
       minor-and-patch:
         patterns:
