@@ -199,7 +199,9 @@ async function seedFleet() {
 /**
  * The agent's provider configuration comes from .env: provider, base URL and
  * model always follow it; a stored API key is only replaced when MAI_API_KEY
- * is set, so a key entered in the settings screen survives a re-seed.
+ * is set, so a key entered in the settings screen survives a re-seed. A
+ * cleared key (keyless custom setups) is repaired with the placeholder, so a
+ * re-seed always leaves a working demo.
  */
 async function seedMaiConfig() {
   const parsed = maiProviderSchema.safeParse(process.env.MAI_PROVIDER || "replay");
@@ -217,8 +219,12 @@ async function seedMaiConfig() {
   };
   const existing = await prisma.maiConfig.findUnique({ where: { orgId: ORG } });
   // A key must exist for the agent to count as enabled, even for providers
-  // that never use one (replay) or keyless local servers.
-  const apiKeyEncrypted = envKey || !existing ? encryptSecret(envKey || "replay-no-key") : undefined;
+  // that never use one (replay) or keyless local servers. An existing key is
+  // kept (settings survive re-seeds); a cleared one is repaired.
+  const apiKeyEncrypted =
+    envKey || !existing || !existing.apiKeyEncrypted
+      ? encryptSecret(envKey || "replay-no-key")
+      : undefined;
   await prisma.maiConfig.upsert({
     where: { orgId: ORG },
     update: { ...common, ...(apiKeyEncrypted !== undefined ? { apiKeyEncrypted } : {}) },
