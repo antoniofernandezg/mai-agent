@@ -1,0 +1,2572 @@
+{
+  "generatedBy": "databricks/tools/generate_alert_fixtures.mjs",
+  "oracle": "packages/shared/src/alerts.ts",
+  "settings": {
+    "urgentThreshold": 1.1,
+    "warningThreshold": 0.85,
+    "reminderWarningDays": 14
+  },
+  "cases": [
+    {
+      "id": "part-usage-urgent",
+      "description": "usage_pct exactly at the urgent threshold (1.1)",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 11000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "urgent",
+            "source": "part",
+            "messageKey": "alerts.part_urgent",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 110
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 1.1
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 1.1,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 1.1
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": null,
+            "status": "urgent",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "urgent",
+            "source": "category",
+            "messageKey": "alerts.category_urgent",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 110,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 1.1
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "red"
+        }
+      }
+    },
+    {
+      "id": "part-usage-warning",
+      "description": "usage_pct between warning (0.85) and urgent (1.1)",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 9000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "warning",
+            "source": "part",
+            "messageKey": "alerts.part_warning",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 90
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.9
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.9,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.9
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": null,
+            "status": "review_soon",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "warning",
+            "source": "category",
+            "messageKey": "alerts.category_warning",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 90,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.9
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "yellow"
+        }
+      }
+    },
+    {
+      "id": "part-usage-info",
+      "description": "healthy baselined part still emits an info alert",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 5000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "info",
+            "source": "part",
+            "messageKey": "alerts.part_info",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 50
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.5
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.5,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.5
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": null,
+            "status": "ok",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "info",
+            "source": "category",
+            "messageKey": "alerts.category_info",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 50,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.5
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "green"
+        }
+      }
+    },
+    {
+      "id": "part-negative-diff",
+      "description": "odometer correction: a negative diff emits no usage alert",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 40000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 10000,
+          "usageAtLastService": 50000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": null,
+            "worstPart": null,
+            "earliestDueUsage": 60000,
+            "minDaysLeft": null,
+            "status": "ok",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "green"
+        }
+      }
+    },
+    {
+      "id": "part-usage-zero-cycle",
+      "description": "cycleValue 0 never produces a usage alert",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 40000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 0,
+          "usageAtLastService": 0,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 0,
+            "usagePct": null,
+            "worstPart": null,
+            "earliestDueUsage": null,
+            "minDaysLeft": null,
+            "status": "ok",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "green"
+        }
+      }
+    },
+    {
+      "id": "part-manual-urgent",
+      "description": "manual status urgent overrides a healthy usage percentage",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 1000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "urgent",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "urgent",
+            "source": "part",
+            "messageKey": "alerts.part_urgent",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 10
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.1
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.1,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.1
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": null,
+            "status": "urgent",
+            "manualStatusLevel": "urgent"
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "urgent",
+            "source": "category",
+            "messageKey": "alerts.category_urgent",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 10,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.1
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "red"
+        }
+      }
+    },
+    {
+      "id": "part-manual-review",
+      "description": "manual status review_soon maps to warning",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 1000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "review_soon",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "warning",
+            "source": "part",
+            "messageKey": "alerts.part_warning",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 10
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.1
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.1,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.1
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": null,
+            "status": "review_soon",
+            "manualStatusLevel": "warning"
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "warning",
+            "source": "category",
+            "messageKey": "alerts.category_warning",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 10,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.1
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "yellow"
+        }
+      }
+    },
+    {
+      "id": "part-manual-urgent-vs-usage-warning",
+      "description": "highest of usage and manual status wins (urgent)",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 9000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "urgent",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "urgent",
+            "source": "part",
+            "messageKey": "alerts.part_urgent",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 90
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.9
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.9,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.9
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": null,
+            "status": "urgent",
+            "manualStatusLevel": "urgent"
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "urgent",
+            "source": "category",
+            "messageKey": "alerts.category_urgent",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 90,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.9
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "red"
+        }
+      }
+    },
+    {
+      "id": "part-time-overdue",
+      "description": "a time-only part 13 months past service is urgent",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": null,
+          "usageAtLastService": null,
+          "timeCycleMonths": 12,
+          "lastServiceDate": "2024-07-01",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "urgent",
+            "source": "part",
+            "messageKey": "alerts.part_time_urgent",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "daysLeft": 396
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "daysLeft": -396
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 0,
+            "usagePct": null,
+            "worstPart": null,
+            "earliestDueUsage": null,
+            "minDaysLeft": -396,
+            "status": "urgent",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "urgent",
+            "source": "category",
+            "messageKey": "alerts.category_time_urgent",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 0,
+              "daysLeft": 396
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "daysLeft": -396
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "red"
+        }
+      }
+    },
+    {
+      "id": "part-time-warning-merge",
+      "description": "time warning upgrades a usage info alert and adds daysLeft",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 1000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": 12,
+          "lastServiceDate": "2025-08-10",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "warning",
+            "source": "part",
+            "messageKey": "alerts.part_warning",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 10,
+              "daysLeft": 9
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.1,
+            "daysLeft": 9
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.1,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.1
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": 9,
+            "status": "review_soon",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "warning",
+            "source": "category",
+            "messageKey": "alerts.category_time_warning",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 10,
+              "worstPartName": "Brake Pads",
+              "daysLeft": 9
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "daysLeft": 9,
+            "usagePct": 0.1
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "yellow"
+        }
+      }
+    },
+    {
+      "id": "part-time-same-level",
+      "description": "equal usage and time levels keep the usage alert without daysLeft",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 9000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": 12,
+          "lastServiceDate": "2025-08-10",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "warning",
+            "source": "part",
+            "messageKey": "alerts.part_warning",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 90
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.9
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.9,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.9
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": 9,
+            "status": "review_soon",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "warning",
+            "source": "category",
+            "messageKey": "alerts.category_warning",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 90,
+              "worstPartName": "Brake Pads",
+              "daysLeft": 9
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "daysLeft": 9,
+            "usagePct": 0.9
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "yellow"
+        }
+      }
+    },
+    {
+      "id": "part-predicted-due",
+      "description": "90-day reading window yields a predicted due date",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 9000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "value": 0,
+          "readingDate": "2026-05-15",
+          "ord": 0
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "value": 9000,
+          "readingDate": "2026-07-31",
+          "ord": 1
+        }
+      ],
+      "expected": {
+        "alerts": [
+          {
+            "level": "warning",
+            "source": "part",
+            "messageKey": "alerts.part_warning",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 90,
+              "predictedDueDate": "2026-08-10"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.9
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.9,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.9
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": null,
+            "status": "review_soon",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "warning",
+            "source": "category",
+            "messageKey": "alerts.category_warning",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 90,
+              "worstPartName": "Brake Pads",
+              "predictedDueDate": "2026-08-10"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.9
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "yellow"
+        }
+      }
+    },
+    {
+      "id": "part-predicted-due-ignored",
+      "description": "readings older than 90 days are excluded",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 9000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "value": 0,
+          "readingDate": "2026-01-01",
+          "ord": 0
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "value": 9000,
+          "readingDate": "2026-07-31",
+          "ord": 1
+        }
+      ],
+      "expected": {
+        "alerts": [
+          {
+            "level": "warning",
+            "source": "part",
+            "messageKey": "alerts.part_warning",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 90
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.9
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.9,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.9
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": null,
+            "status": "review_soon",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "warning",
+            "source": "category",
+            "messageKey": "alerts.category_warning",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 90,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.9
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "yellow"
+        }
+      }
+    },
+    {
+      "id": "reminders-date-and-usage",
+      "description": "date reminders at all three levels plus usage reminders at all three levels",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [],
+      "reminders": [
+        {
+          "id": "r-over",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Oil change",
+          "kind": "date",
+          "dueDate": "2026-07-15",
+          "recurrence": "annual",
+          "dueUsageValue": null,
+          "recurEveryValue": null,
+          "active": true,
+          "completedAt": null,
+          "ord": 0
+        },
+        {
+          "id": "r-warn",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Oil change",
+          "kind": "date",
+          "dueDate": "2026-08-10",
+          "recurrence": "annual",
+          "dueUsageValue": null,
+          "recurEveryValue": null,
+          "active": true,
+          "completedAt": null,
+          "ord": 1
+        },
+        {
+          "id": "r-info",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Oil change",
+          "kind": "date",
+          "dueDate": "2026-12-01",
+          "recurrence": "annual",
+          "dueUsageValue": null,
+          "recurEveryValue": null,
+          "active": true,
+          "completedAt": null,
+          "ord": 2
+        },
+        {
+          "id": "r-null-date",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Oil change",
+          "kind": "date",
+          "dueDate": null,
+          "recurrence": "annual",
+          "dueUsageValue": null,
+          "recurEveryValue": null,
+          "active": true,
+          "completedAt": null,
+          "ord": 3
+        },
+        {
+          "id": "r-usage-over",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Oil change",
+          "kind": "usage",
+          "dueDate": null,
+          "recurrence": "annual",
+          "dueUsageValue": 45000,
+          "recurEveryValue": 10000,
+          "active": true,
+          "completedAt": null,
+          "ord": 4
+        },
+        {
+          "id": "r-usage-warn",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Oil change",
+          "kind": "usage",
+          "dueDate": null,
+          "recurrence": "annual",
+          "dueUsageValue": 52000,
+          "recurEveryValue": 10000,
+          "active": true,
+          "completedAt": null,
+          "ord": 5
+        },
+        {
+          "id": "r-usage-info",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Oil change",
+          "kind": "usage",
+          "dueDate": null,
+          "recurrence": "annual",
+          "dueUsageValue": 80000,
+          "recurEveryValue": 10000,
+          "active": true,
+          "completedAt": null,
+          "ord": 6
+        },
+        {
+          "id": "r-usage-null",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Oil change",
+          "kind": "usage",
+          "dueDate": null,
+          "recurrence": "annual",
+          "dueUsageValue": null,
+          "recurEveryValue": null,
+          "active": true,
+          "completedAt": null,
+          "ord": 7
+        },
+        {
+          "id": "r-inactive",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Oil change",
+          "kind": "date",
+          "dueDate": "2026-07-01",
+          "recurrence": "annual",
+          "dueUsageValue": null,
+          "recurEveryValue": null,
+          "active": false,
+          "completedAt": null,
+          "ord": 8
+        },
+        {
+          "id": "r-completed",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Oil change",
+          "kind": "date",
+          "dueDate": "2026-07-01",
+          "recurrence": "annual",
+          "dueUsageValue": null,
+          "recurEveryValue": null,
+          "active": true,
+          "completedAt": "2026-07-01T00:00:00Z",
+          "ord": 9
+        }
+      ],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "urgent",
+            "source": "reminder",
+            "messageKey": "alerts.reminder_overdue",
+            "messageParams": {
+              "description": "Oil change",
+              "daysLeft": 17
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "r-over",
+            "daysLeft": -17
+          },
+          {
+            "level": "warning",
+            "source": "reminder",
+            "messageKey": "alerts.reminder_upcoming",
+            "messageParams": {
+              "description": "Oil change",
+              "daysLeft": 9
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "r-warn",
+            "daysLeft": 9
+          },
+          {
+            "level": "info",
+            "source": "reminder",
+            "messageKey": "alerts.reminder_scheduled",
+            "messageParams": {
+              "description": "Oil change",
+              "daysLeft": 122
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "r-info",
+            "daysLeft": 122
+          },
+          {
+            "level": "urgent",
+            "source": "reminder",
+            "messageKey": "alerts.reminder_usage_exceeded",
+            "messageParams": {
+              "description": "Oil change",
+              "dueUsageValue": 45000,
+              "remaining": 0
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "r-usage-over"
+          },
+          {
+            "level": "warning",
+            "source": "reminder",
+            "messageKey": "alerts.reminder_usage_upcoming",
+            "messageParams": {
+              "description": "Oil change",
+              "dueUsageValue": 52000,
+              "remaining": 2000
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "r-usage-warn"
+          },
+          {
+            "level": "info",
+            "source": "reminder",
+            "messageKey": "alerts.reminder_usage_scheduled",
+            "messageParams": {
+              "description": "Oil change",
+              "dueUsageValue": 80000,
+              "remaining": 30000
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "r-usage-info"
+          }
+        ],
+        "categoryAggregates": [],
+        "categoryAlerts": [],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "red"
+        }
+      }
+    },
+    {
+      "id": "deleted-rows",
+      "description": "soft-deleted parts and vehicles are skipped everywhere",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": "2026-01-01T00:00:00Z",
+          "ord": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 40000,
+          "usageAtLastService": 20000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": "2026-01-01T00:00:00Z",
+          "ord": 0
+        },
+        {
+          "id": "p2",
+          "orgId": "org1",
+          "vehicleId": "22222222-2222-4222-8222-222222222222",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 40000,
+          "usageAtLastService": 20000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 1
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [],
+        "categoryAggregates": [],
+        "categoryAlerts": [],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "green",
+          "22222222-2222-4222-8222-222222222222": "green"
+        }
+      }
+    },
+    {
+      "id": "category-average",
+      "description": "two brake parts average to 0.575 and emit an info category alert",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 40000,
+          "usageAtLastService": 20000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        },
+        {
+          "id": "p2",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Rotors",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 50000,
+          "usageAtLastService": 30000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 1
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "info",
+            "source": "part",
+            "messageKey": "alerts.part_info",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 75
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.75
+          },
+          {
+            "level": "info",
+            "source": "part",
+            "messageKey": "alerts.part_info",
+            "messageParams": {
+              "partName": "Brake Rotors",
+              "usagePct": 40
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p2",
+            "usagePct": 0.4
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 2,
+            "baselinedCount": 2,
+            "usagePct": 0.575,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.75
+            },
+            "earliestDueUsage": 60000,
+            "minDaysLeft": null,
+            "status": "ok",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "info",
+            "source": "category",
+            "messageKey": "alerts.category_info",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 2,
+              "usagePct": 57,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.575
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "green"
+        }
+      }
+    },
+    {
+      "id": "category-negative-excluded",
+      "description": "a negative member is counted but excluded from the average",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 40000,
+          "usageAtLastService": 20000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        },
+        {
+          "id": "p2",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "New Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 10000,
+          "usageAtLastService": 55000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 1
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "info",
+            "source": "part",
+            "messageKey": "alerts.part_info",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 75
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.75
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 2,
+            "baselinedCount": 2,
+            "usagePct": 0.75,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.75
+            },
+            "earliestDueUsage": 60000,
+            "minDaysLeft": null,
+            "status": "ok",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "info",
+            "source": "category",
+            "messageKey": "alerts.category_info",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 2,
+              "usagePct": 75,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.75
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "green"
+        }
+      }
+    },
+    {
+      "id": "category-rv-rollup",
+      "description": "rv_systems folds into the other bucket",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p-rv",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Sewer Hose",
+          "category": "rv_systems",
+          "status": "ok",
+          "cycleValue": 10000,
+          "usageAtLastService": 0,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "urgent",
+            "source": "part",
+            "messageKey": "alerts.part_urgent",
+            "messageParams": {
+              "partName": "Sewer Hose",
+              "usagePct": 500
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p-rv",
+            "usagePct": 5
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "other",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 5,
+            "worstPart": {
+              "id": "p-rv",
+              "name": "Sewer Hose",
+              "usagePct": 5
+            },
+            "earliestDueUsage": 10000,
+            "minDaysLeft": null,
+            "status": "urgent",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "urgent",
+            "source": "category",
+            "messageKey": "alerts.category_urgent",
+            "messageParams": {
+              "category": "other",
+              "partCount": 1,
+              "usagePct": 500,
+              "worstPartName": "Sewer Hose"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:other",
+            "usagePct": 5
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "red"
+        }
+      }
+    },
+    {
+      "id": "category-multi-vehicle",
+      "description": "one aggregate per vehicle and category",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "orgId": "org1",
+          "currentUsage": 60000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 1
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 40000,
+          "usageAtLastService": 20000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        },
+        {
+          "id": "p2",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "hoses",
+          "status": "ok",
+          "cycleValue": null,
+          "usageAtLastService": null,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 1
+        },
+        {
+          "id": "p3",
+          "orgId": "org1",
+          "vehicleId": "22222222-2222-4222-8222-222222222222",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 40000,
+          "usageAtLastService": 20000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 2
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "info",
+            "source": "part",
+            "messageKey": "alerts.part_info",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 75
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.75
+          },
+          {
+            "level": "warning",
+            "source": "part",
+            "messageKey": "alerts.part_warning",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 100
+            },
+            "vehicleId": "22222222-2222-4222-8222-222222222222",
+            "entityId": "p3",
+            "usagePct": 1
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.75,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.75
+            },
+            "earliestDueUsage": 60000,
+            "minDaysLeft": null,
+            "status": "ok",
+            "manualStatusLevel": null
+          },
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "hoses",
+            "partCount": 1,
+            "baselinedCount": 0,
+            "usagePct": null,
+            "worstPart": null,
+            "earliestDueUsage": null,
+            "minDaysLeft": null,
+            "status": "ok",
+            "manualStatusLevel": null
+          },
+          {
+            "vehicleId": "22222222-2222-4222-8222-222222222222",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 1,
+            "worstPart": {
+              "id": "p3",
+              "name": "Brake Pads",
+              "usagePct": 1
+            },
+            "earliestDueUsage": 60000,
+            "minDaysLeft": null,
+            "status": "review_soon",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "info",
+            "source": "category",
+            "messageKey": "alerts.category_info",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 75,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.75
+          },
+          {
+            "level": "warning",
+            "source": "category",
+            "messageKey": "alerts.category_warning",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 100,
+              "worstPartName": "Brake Pads"
+            },
+            "vehicleId": "22222222-2222-4222-8222-222222222222",
+            "entityId": "22222222-2222-4222-8222-222222222222:brakes",
+            "usagePct": 1
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "green",
+          "22222222-2222-4222-8222-222222222222": "yellow"
+        }
+      }
+    },
+    {
+      "id": "category-time-driven",
+      "description": "an overdue time cycle drives a category_time_urgent alert",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": null,
+          "usageAtLastService": null,
+          "timeCycleMonths": 12,
+          "lastServiceDate": "2025-07-15",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "urgent",
+            "source": "part",
+            "messageKey": "alerts.part_time_urgent",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "daysLeft": 17
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "daysLeft": -17
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 0,
+            "usagePct": null,
+            "worstPart": null,
+            "earliestDueUsage": null,
+            "minDaysLeft": -17,
+            "status": "urgent",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "urgent",
+            "source": "category",
+            "messageKey": "alerts.category_time_urgent",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 0,
+              "daysLeft": 17
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "daysLeft": -17
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "red"
+        }
+      }
+    },
+    {
+      "id": "category-manual",
+      "description": "a manual urgent member propagates to the category",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "urgent",
+          "cycleValue": null,
+          "usageAtLastService": null,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [
+          {
+            "level": "urgent",
+            "source": "part",
+            "messageKey": "alerts.part_urgent",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 0
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1"
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 0,
+            "usagePct": null,
+            "worstPart": null,
+            "earliestDueUsage": null,
+            "minDaysLeft": null,
+            "status": "urgent",
+            "manualStatusLevel": "urgent"
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "urgent",
+            "source": "category",
+            "messageKey": "alerts.category_urgent",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 0
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes"
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "red"
+        }
+      }
+    },
+    {
+      "id": "category-predicted-due",
+      "description": "earliest due usage plus readings yields a predicted category date",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 40000,
+          "usageAtLastService": 20000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "value": 49000,
+          "readingDate": "2026-07-01",
+          "ord": 0
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "value": 50000,
+          "readingDate": "2026-07-31",
+          "ord": 1
+        }
+      ],
+      "expected": {
+        "alerts": [
+          {
+            "level": "info",
+            "source": "part",
+            "messageKey": "alerts.part_info",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 75,
+              "predictedDueDate": "2027-05-28"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "p1",
+            "usagePct": 0.75
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.75,
+            "worstPart": {
+              "id": "p1",
+              "name": "Brake Pads",
+              "usagePct": 0.75
+            },
+            "earliestDueUsage": 60000,
+            "minDaysLeft": null,
+            "status": "ok",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "info",
+            "source": "category",
+            "messageKey": "alerts.category_info",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 75,
+              "worstPartName": "Brake Pads",
+              "predictedDueDate": "2027-05-28"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.75
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "green"
+        }
+      }
+    },
+    {
+      "id": "category-no-baseline",
+      "description": "a category with no baseline, time cycle, or override emits nothing",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 50000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "p1",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": null,
+          "usageAtLastService": null,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "reminders": [],
+      "odometerReadings": [],
+      "expected": {
+        "alerts": [],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 0,
+            "usagePct": null,
+            "worstPart": null,
+            "earliestDueUsage": null,
+            "minDaysLeft": null,
+            "status": "ok",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "green"
+        }
+      }
+    },
+    {
+      "id": "mixed-end-to-end",
+      "description": "one vehicle with part, reminder, and category alerts together",
+      "now": "2026-08-01T12:00:00Z",
+      "settings": {
+        "urgentThreshold": 1.1,
+        "warningThreshold": 0.85,
+        "reminderWarningDays": 14
+      },
+      "vehicles": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "orgId": "org1",
+          "currentUsage": 57000,
+          "unit": "km",
+          "deletedAt": null,
+          "ord": 0
+        }
+      ],
+      "parts": [
+        {
+          "id": "oil",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Engine Oil",
+          "category": "engine",
+          "status": "ok",
+          "cycleValue": 5000,
+          "usageAtLastService": 50000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 0
+        },
+        {
+          "id": "brakes",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "Brake Pads",
+          "category": "brakes",
+          "status": "ok",
+          "cycleValue": 40000,
+          "usageAtLastService": 20000,
+          "timeCycleMonths": null,
+          "lastServiceDate": null,
+          "deletedAt": null,
+          "ord": 1
+        },
+        {
+          "id": "battery",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "name": "12V Battery",
+          "category": "battery",
+          "status": "ok",
+          "cycleValue": null,
+          "usageAtLastService": null,
+          "timeCycleMonths": 36,
+          "lastServiceDate": "2023-08-01",
+          "deletedAt": null,
+          "ord": 2
+        }
+      ],
+      "reminders": [
+        {
+          "id": "inspection",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "State inspection",
+          "kind": "date",
+          "dueDate": "2026-07-20",
+          "recurrence": "annual",
+          "dueUsageValue": null,
+          "recurEveryValue": null,
+          "active": true,
+          "completedAt": null,
+          "ord": 0
+        },
+        {
+          "id": "tires",
+          "orgId": "org1",
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "description": "Rotate tires",
+          "kind": "usage",
+          "dueDate": null,
+          "recurrence": "annual",
+          "dueUsageValue": 58000,
+          "recurEveryValue": 10000,
+          "active": true,
+          "completedAt": null,
+          "ord": 1
+        }
+      ],
+      "odometerReadings": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "value": 54000,
+          "readingDate": "2026-06-15",
+          "ord": 0
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "value": 57000,
+          "readingDate": "2026-07-30",
+          "ord": 1
+        }
+      ],
+      "expected": {
+        "alerts": [
+          {
+            "level": "urgent",
+            "source": "part",
+            "messageKey": "alerts.part_urgent",
+            "messageParams": {
+              "partName": "Engine Oil",
+              "usagePct": 140
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "oil",
+            "usagePct": 1.4
+          },
+          {
+            "level": "warning",
+            "source": "part",
+            "messageKey": "alerts.part_warning",
+            "messageParams": {
+              "partName": "Brake Pads",
+              "usagePct": 93,
+              "predictedDueDate": "2026-09-15"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "brakes",
+            "usagePct": 0.925
+          },
+          {
+            "level": "warning",
+            "source": "part",
+            "messageKey": "alerts.part_time_warning",
+            "messageParams": {
+              "partName": "12V Battery",
+              "daysLeft": 0
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "battery",
+            "daysLeft": 0
+          },
+          {
+            "level": "urgent",
+            "source": "reminder",
+            "messageKey": "alerts.reminder_overdue",
+            "messageParams": {
+              "description": "State inspection",
+              "daysLeft": 12
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "inspection",
+            "daysLeft": -12
+          },
+          {
+            "level": "warning",
+            "source": "reminder",
+            "messageKey": "alerts.reminder_usage_upcoming",
+            "messageParams": {
+              "description": "Rotate tires",
+              "dueUsageValue": 58000,
+              "remaining": 1000
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "tires"
+          }
+        ],
+        "categoryAggregates": [
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "engine",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 1.4,
+            "worstPart": {
+              "id": "oil",
+              "name": "Engine Oil",
+              "usagePct": 1.4
+            },
+            "earliestDueUsage": 55000,
+            "minDaysLeft": null,
+            "status": "urgent",
+            "manualStatusLevel": null
+          },
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "brakes",
+            "partCount": 1,
+            "baselinedCount": 1,
+            "usagePct": 0.925,
+            "worstPart": {
+              "id": "brakes",
+              "name": "Brake Pads",
+              "usagePct": 0.925
+            },
+            "earliestDueUsage": 60000,
+            "minDaysLeft": null,
+            "status": "review_soon",
+            "manualStatusLevel": null
+          },
+          {
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "category": "battery",
+            "partCount": 1,
+            "baselinedCount": 0,
+            "usagePct": null,
+            "worstPart": null,
+            "earliestDueUsage": null,
+            "minDaysLeft": 0,
+            "status": "review_soon",
+            "manualStatusLevel": null
+          }
+        ],
+        "categoryAlerts": [
+          {
+            "level": "urgent",
+            "source": "category",
+            "messageKey": "alerts.category_urgent",
+            "messageParams": {
+              "category": "engine",
+              "partCount": 1,
+              "usagePct": 140,
+              "worstPartName": "Engine Oil"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:engine",
+            "usagePct": 1.4
+          },
+          {
+            "level": "warning",
+            "source": "category",
+            "messageKey": "alerts.category_warning",
+            "messageParams": {
+              "category": "brakes",
+              "partCount": 1,
+              "usagePct": 93,
+              "worstPartName": "Brake Pads",
+              "predictedDueDate": "2026-09-15"
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:brakes",
+            "usagePct": 0.925
+          },
+          {
+            "level": "warning",
+            "source": "category",
+            "messageKey": "alerts.category_time_warning",
+            "messageParams": {
+              "category": "battery",
+              "partCount": 1,
+              "usagePct": 0,
+              "daysLeft": 0
+            },
+            "vehicleId": "11111111-1111-4111-8111-111111111111",
+            "entityId": "11111111-1111-4111-8111-111111111111:battery",
+            "daysLeft": 0
+          }
+        ],
+        "vehicleStatus": {
+          "11111111-1111-4111-8111-111111111111": "red"
+        }
+      }
+    }
+  ]
+}

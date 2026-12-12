@@ -11,7 +11,7 @@ export default tseslint.config(
   {
     // The helper scripts run in Node, not in a browser: `process` and
     // `console` are globals there.
-    files: ["scripts/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "databricks/**/*.mjs"],
     languageOptions: { globals: globals.node },
   },
   {
