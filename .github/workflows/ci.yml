@@ -46,8 +46,12 @@ jobs:
           # Full history: gitleaks scans every commit, not just the tip.
           fetch-depth: 0
 
-      # Free for public personal repositories (a license is only required
-      # for organizations/private repos).
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Pinned gitleaks binary instead of gitleaks-action: the action derives
+      # a commit range from the event, which breaks on a repository's first
+      # push (it appends ^ to the root commit). Scanning --all on every run
+      # matches the local verification command and is event-agnostic.
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
+      - name: Scan full history
+        run: ./gitleaks detect --source . --log-opts="--all" --redact --exit-code 2
